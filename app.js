@@ -291,7 +291,7 @@
     }
   }
 
-  function setStatus(s){ statusEl.innerHTML = s; }
+  function setStatus(s){ if(statusEl) statusEl.innerHTML = s; }
   
   function triggerFlash(intensity) {
     state.flashEffect = {
@@ -570,28 +570,36 @@
   }
 
   // UI buttons
-  function toggleMute(){ state.muted=!state.muted; document.getElementById('muteBtn').textContent = state.muted?'🔇 Unmute':'🔊 Mute'; }
-  document.getElementById('muteBtn').addEventListener('click', toggleMute);
-  document.getElementById('resetBtn').addEventListener('click', resetAll);
-  document.getElementById('hitBtn').addEventListener('click', ()=>{ state.showHit=!state.showHit; document.getElementById('hitBtn').textContent = state.showHit ? '⚪ Hide Hitboxes' : '🟡 Show Hitboxes'; });
+  function toggleMute(){ state.muted=!state.muted; const btn = document.getElementById('muteBtn'); if(btn) btn.textContent = state.muted?'🔇 Unmute':'🔊 Mute'; }
+  const muteBtn = document.getElementById('muteBtn');
+  if(muteBtn) muteBtn.addEventListener('click', toggleMute);
+  const resetBtn = document.getElementById('resetBtn');
+  if(resetBtn) resetBtn.addEventListener('click', resetAll);
+  const hitBtn = document.getElementById('hitBtn');
+  if(hitBtn) {
+    hitBtn.textContent = state.showHit ? '⚪ Hide Hitboxes' : '🟡 Show Hitboxes';
+    hitBtn.addEventListener('click', ()=>{ state.showHit=!state.showHit; hitBtn.textContent = state.showHit ? '⚪ Hide Hitboxes' : '🟡 Show Hitboxes'; });
+  }
   
   // Create thunder intensity slider dynamically
   const controlsRow = document.querySelector('.row');
-  const sliderDiv = document.createElement('div');
-  sliderDiv.style.cssText = 'display: flex; align-items: center; gap: 10px;';
-  sliderDiv.innerHTML = `
-    <label for="thunderSlider" style="color: #999;">⚡</label>
-    <input type="range" id="thunderSlider" min="0.1" max="1.5" step="0.1" value="0.5" style="width: 100px;">
-    <span id="thunderValue" style="color: #999; font-size: 12px;">0.5</span>
-  `;
-  controlsRow.appendChild(sliderDiv);
-  
-  const slider = document.getElementById('thunderSlider');
-  const valueDisplay = document.getElementById('thunderValue');
-  slider.addEventListener('input', (e) => {
-    state.thunderIntensity = parseFloat(e.target.value);
-    valueDisplay.textContent = e.target.value;
-  });
+  if(controlsRow) {
+    const sliderDiv = document.createElement('div');
+    sliderDiv.style.cssText = 'display: flex; align-items: center; gap: 10px;';
+    sliderDiv.innerHTML = `
+      <label for="thunderSlider" style="color: #999;">⚡</label>
+      <input type="range" id="thunderSlider" min="0.1" max="1.5" step="0.1" value="0.5" style="width: 100px;">
+      <span id="thunderValue" style="color: #999; font-size: 12px;">0.5</span>
+    `;
+    controlsRow.appendChild(sliderDiv);
+    
+    const slider = document.getElementById('thunderSlider');
+    const valueDisplay = document.getElementById('thunderValue');
+    slider.addEventListener('input', (e) => {
+      state.thunderIntensity = parseFloat(e.target.value);
+      valueDisplay.textContent = e.target.value;
+    });
+  }
 
   function resetAll(){ 
     state.gems.forEach(g=>{ g.unlocked=false; g.activeUntil=0; }); 
@@ -674,7 +682,8 @@
   }
 
   // Background
-  const bg = new Image(); bg.src = 'assets/resonance.png';
+  const bg = new Image(); 
+  bg.src = 'assets/resonance.png';
 
   function render(){
     requestAnimationFrame(render);
@@ -716,17 +725,7 @@
       if(now < g.activeUntil && g.unlocked){ glow(g.x,g.y,g.r*1.4,g.hex,1.0); glow(g.x,g.y,g.r*0.8,g.hex,1.0); beam(g.x,g.y,state.prism.x,state.prism.y,g.hex, Math.max(6,g.r*0.25)); active.add(g.key); }
       if(state.showHit) ring(g.x,g.y,g.r,'#ffffff',0.25,2);
     });
-    if(state.listeningFor>=0 && state.echo){
-      // Highlight all allowed gems with subtle rings
-      state.echo.allowedGems.forEach(idx => {
-        ring(state.gems[idx].x, state.gems[idx].y, state.gems[idx].r*1.05, '#8bd3ff', 0.35, 4);
-      });
-      // Highlight the next expected gem more prominently
-      const nextIdx = state.echo.expected[state.echo.step];
-      if(nextIdx !== undefined) {
-        ring(state.gems[nextIdx].x, state.gems[nextIdx].y, state.gems[nextIdx].r*1.1, '#b4f0ff', 0.9, 6);
-      }
-    }
+    // No visual hints during echo mode - removed for difficulty
     const need=new Set(['R','G','B']); const others=new Set(['O','Y','V']);
     const hasRGB=[...active].filter(k=>need.has(k)).length===3;
     const noOthers=[...active].filter(k=>others.has(k)).length===0;
