@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Crystals</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: #0b0b0f;
+      color: #e8ecf1;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    .container {
+      display: grid;
+      place-items: center;
+      min-height: 100%;
+      padding: 20px;
+    }
+    .login-box {
+      background: #1b1e27;
+      border: 1px solid #2a2f3b;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+    h1 {
+      margin: 0 0 30px 0;
+      font-size: 28px;
+      color: #e8ecf1;
+    }
+    .identity-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .identity-btn {
+      background: #2a2f3b;
+      color: #e8ecf1;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .identity-btn:hover {
+      background: #363b4a;
+      border-color: #4a5268;
+    }
+    .identity-btn.gm {
+      background: #3b2a4a;
+      margin-top: 10px;
+    }
+    .identity-btn.gm:hover {
+      background: #4a3659;
+      border-color: #6a4a89;
+    }
+    .error {
+      color: #ff6b6b;
+      margin-top: 20px;
+      padding: 10px;
+      background: rgba(255, 107, 107, 0.1);
+      border-radius: 8px;
+      display: none;
+    }
+    .connecting {
+      color: #4db8ff;
+      margin-top: 20px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="login-box">
+      <h1>Crystals</h1>
+      <div class="identity-grid">
+        <button class="identity-btn" data-name="Zach">Zach</button>
+        <button class="identity-btn" data-name="Scott">Scott</button>
+        <button class="identity-btn" data-name="Eric">Eric</button>
+        <button class="identity-btn" data-name="Ted">Ted</button>
+        <button class="identity-btn gm" data-name="GM">Game Master</button>
+      </div>
+      <div class="error" id="error"></div>
+      <div class="connecting" id="connecting">Connecting...</div>
+    </div>
+  </div>
+  
+  <script>
+    const errorEl = document.getElementById('error');
+    const connectingEl = document.getElementById('connecting');
+    
+    document.querySelectorAll('.identity-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.name;
+        const role = name === 'GM' ? 'gm' : 'player';
+        
+        // Check if name is already taken via simple fetch
+        errorEl.style.display = 'none';
+        connectingEl.style.display = 'block';
+        
+        // Just set session and redirect - actual login happens on game page
+        sessionStorage.setItem('identity', name);
+        sessionStorage.setItem('role', role);
+        
+        // Small delay for visual feedback
+        setTimeout(() => {
+          window.location.href = '/game.html';
+        }, 100);
+      });
+    });
+  </script>
+</body>
+</html>

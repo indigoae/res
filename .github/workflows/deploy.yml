@@ -1,0 +1,27 @@
+name: Deploy to Replit
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Deploy to Replit
+      env:
+        REPLIT_TOKEN: ${{ secrets.REPLIT_TOKEN }}
+        REPLIT_REPL_SLUG: ${{ secrets.REPLIT_REPL_SLUG }}
+      run: |
+        # Install Replit CLI
+        npm install -g @replit/cli
+        
+        # Deploy using Replit CLI
+        replit deployments create \
+          --token $REPLIT_TOKEN \
+          --repl $REPLIT_REPL_SLUG \
+          --version ${{ github.sha }}

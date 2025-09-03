@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Resonance Chamber Puzzle</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <div class="wrap">
+    <canvas id="c" width="1000" height="1000"></canvas>
+    <div class="row">
+      <div id="status" class="muted grow">
+        Uniform hitboxes enabled. Click a gem to hear its call; echo neighbors (A–B–A) to unlock.
+        Then strike <b>R + G + B</b> only to forge white.
+      </div>
+      <button class="btn" id="hitBtn">🟡 Show Hitboxes</button>
+      <button class="btn" id="muteBtn">🔊 Mute</button>
+      <button class="btn" id="resetBtn">↺ Reset</button>
+    </div>
+    <div class="row muted">
+      Keys: 1–6 = O,Y,B,V,G,R (clockwise from top) • Space = stop all • H = replay call • M = mute • R = reset
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
